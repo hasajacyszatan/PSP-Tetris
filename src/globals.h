@@ -1,6 +1,8 @@
 #pragma once
 #include <SDL.h>
 #include <SDL_ttf.h>
+#include "pplog.h"   // pplog() dostępny w każdym pliku include'ującym globals.h
+#include "network.h" // sock (TCPsocket) dostępny w każdym pliku include'ującym globals.h
 
 // ── Fonty (definicje w main.cpp) ──────────────────────────────────────────────
 extern TTF_Font* font;

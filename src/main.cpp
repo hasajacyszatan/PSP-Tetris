@@ -8,7 +8,6 @@
 #include <SDL_image.h>
 #include <cstdlib>
 #include <ctime>
-
 #include "globals.h"
 #include "tetris_table.h"
 #include "falling_block.h"
@@ -18,7 +17,7 @@
 #include "game_menu.h"
 #include "level_selector.h"
 #include "game_over_screen.h"
-
+#include "network.h"
 
 // ── Globale (deklaracje extern są w globals.h) ────────────────────────────────
 TTF_Font*    font     = nullptr;
@@ -50,7 +49,7 @@ static int setup_callbacks() {
 // ── main ──────────────────────────────────────────────────────────────────────
 int main(int /*argc*/, char* /*argv*/[]) {
     setup_callbacks();
-
+    init_network();
     settings.musicenabled = true;
     settings.startlevel   = 1;
     srand(time(NULL));
@@ -58,7 +57,6 @@ int main(int /*argc*/, char* /*argv*/[]) {
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     TTF_Init();
     IMG_Init(IMG_INIT_PNG);
-
     font     = TTF_OpenFont("font.ttf",    13);
     bigfont  = TTF_OpenFont("font.ttf",    14);
     iconfont = TTF_OpenFont("PSIcons.ttf", 20);

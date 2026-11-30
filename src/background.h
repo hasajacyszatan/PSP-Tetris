@@ -1,5 +1,6 @@
 #pragma once
 #include <SDL.h>
+#include "pplog.h"   // ten plik nie include'uje globals.h
 
 class Background {
 private:

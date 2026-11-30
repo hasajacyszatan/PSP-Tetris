@@ -14,6 +14,13 @@ void TetrisTable::reset() {
 }
 
 int TetrisTable::drawTableCell() {
+    // drawTableCell jest wywoływany dla każdej komórki w każdej klatce —
+    // logujemy tylko raz, żeby nie zalać logu tysiącami linii.
+    static bool logged = false;
+    if (!logged) {
+        logged = true;
+        pplog("pplog: pierwszy drawTableCell\n");
+    }
     SDL_RenderFillRect(renderer, &block);
     return 0;
 }
@@ -24,8 +31,8 @@ int TetrisTable::drawTable() {
     SDL_Rect bg = {
         xoffset - 5,
         yoffset - 5,
-        width  * 12 + 10,
-        height * 12 + 10
+        width  * CELL_STEP + (BLOCK_SIZE + BEVEL),
+        height * CELL_STEP + (BLOCK_SIZE + BEVEL)
     };
     SDL_RenderFillRect(renderer, &bg);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
@@ -33,17 +40,18 @@ int TetrisTable::drawTable() {
     int startY = yoffset;
     for (int y = 0; y < height; y++) {
         block.x = xoffset;
-        block.y = startY + y * 12;
+        block.y = startY + y * CELL_STEP;
         for (int x = 0; x < width; x++) {
             int color = filledBlocks[y][x];
             if (color) {
                 SDL_Color c = tetrominoes[color - 1].color;
+                draw3deffect(x, y, c);
                 SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
             } else {
                 SDL_SetRenderDrawColor(renderer, 50, 50, 50, 255);
             }
             drawTableCell();
-            block.x += 12;
+            block.x += CELL_STEP;
         }
     }
     return 0;
@@ -67,11 +75,56 @@ int TetrisTable::check() {
     }
     return cleanedlines;
 }
+int TetrisTable::draw3deffect(int x, int y, SDL_Color color){
+    auto clamp255 = [](int v) -> Uint8 {
+        return static_cast<Uint8>(v < 0 ? 0 : (v > 255 ? 255 : v));
+    };
 
+    // Światło z góry/lewej, cień z dołu/prawej — klasyczny efekt 3D.
+    SDL_Color light = {
+        clamp255(static_cast<int>(color.r) + 60),
+        clamp255(static_cast<int>(color.g) + 60),
+        clamp255(static_cast<int>(color.b) + 60),
+        255
+    };
+    SDL_Color dark = {
+        clamp255(static_cast<int>(color.r) - 80),
+        clamp255(static_cast<int>(color.g) - 80),
+        clamp255(static_cast<int>(color.b) - 80),
+        255
+    };
+
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+
+    // Większy o 2*BEVEL i przesunięty o -BEVEL daje jasną krawędź od lewej/góry.
+    SDL_SetRenderDrawColor(renderer, light.r, light.g, light.b, light.a);
+    SDL_Rect bg_block_light = {
+        xoffset + x * CELL_STEP - BEVEL,
+        yoffset + y * CELL_STEP - BEVEL,
+        BLOCK_SIZE + 2 * BEVEL, BLOCK_SIZE + 2 * BEVEL
+    };
+    SDL_RenderFillRect(renderer, &bg_block_light);
+
+    // Większy o BEVEL od twarzy klocka daje ciemną krawędź po prawej/dole.
+    SDL_SetRenderDrawColor(renderer, dark.r, dark.g, dark.b, dark.a);
+    SDL_Rect bg_block_dark = {
+        xoffset + x * CELL_STEP,
+        yoffset + y * CELL_STEP,
+        BLOCK_SIZE + BEVEL, BLOCK_SIZE + BEVEL
+    };
+    SDL_RenderFillRect(renderer, &bg_block_dark);
+    return 0;
+}
 int TetrisTable::drawCellByCoordinates(int x, int y, SDL_Color color) {
+    block.x = xoffset + x * CELL_STEP;
+    block.y = yoffset + y * CELL_STEP;
+    draw3deffect(x, y, color);
     SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
-    block.x = xoffset + x * 12;
-    block.y = yoffset + y * 12;
     drawTableCell();
+    static bool logged = false;
+    if (!logged) {
+        logged = true;
+        pplog("edytujemy właściwy plik\n");
+    }
     return 0;
 }

@@ -98,31 +98,40 @@ void Game::draw() {
 }
 
 void Game::handleinput(const SceCtrlData& pad) {
+    const unsigned int buttons = pad.Buttons;
+    const unsigned int justPressed = buttons & ~prevButtons;  // tylko nowo wciśnięte przyciski
+    prevButtons = buttons;
+
+    if (buttons) heldFrames++;
+    else         heldFrames = 0;
+
     inputdelay++;
-    if (pad.Buttons) pressed++;
-    else             pressed = 0;
 
-    if (pressed == 1) {
-        if (pad.Buttons & PSP_CTRL_RTRIGGER) {
-            if (!switched) {
-                switchblocks(block, holderblock);
-                switched = true;
-            }
+    // Obrót wywołuje wyłącznie nowo wciśnięty X. Jeśli X jest już trzymany,
+    // kolejne naciśnięcia strzałek tylko przesuwają klocek — nie obracają go.
+    if (justPressed & PSP_CTRL_CROSS) block->rotate();
+
+    if (justPressed & PSP_CTRL_RTRIGGER) {
+        if (!switched) {
+            switchblocks(block, holderblock);
+            switched = true;
         }
-        if (pad.Buttons & PSP_CTRL_CROSS) block->rotate();
-        if (pad.Buttons & PSP_CTRL_UP)    block->drop();
-        if (pad.Buttons & PSP_CTRL_DOWN)  block->fall();
-        if (pad.Buttons & PSP_CTRL_LEFT)  block->left();
-        if (pad.Buttons & PSP_CTRL_RIGHT) block->right();
     }
+    if (justPressed & PSP_CTRL_UP)    block->drop();
+    if (justPressed & PSP_CTRL_DOWN)  block->fall();
+    if (justPressed & PSP_CTRL_LEFT)  block->left();
+    if (justPressed & PSP_CTRL_RIGHT) block->right();
 
+    // Powtarzanie przytrzymanych strzałek / dół — dopiero po 6 klatkach,
+    // potem co 4 klatki (tak samo jak przed zmianą na justPressed).
     if (inputdelay == 4) {
         inputdelay = 0;
-        if (pressed > 6) {
-            if (pad.Buttons & PSP_CTRL_DOWN)  block->fall();
-            if (pad.Buttons & PSP_CTRL_LEFT)  block->left();
-            if (pad.Buttons & PSP_CTRL_RIGHT) block->right();
+        if (heldFrames > 6) {
+            if (buttons & PSP_CTRL_DOWN)  block->fall();
+            if (buttons & PSP_CTRL_LEFT)  block->left();
+            if (buttons & PSP_CTRL_RIGHT) block->right();
         }
+
         if (!block->movable) {
             switched = false;
             switchblocks(block, nextblock);

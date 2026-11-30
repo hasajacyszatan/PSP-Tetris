@@ -1,7 +1,8 @@
 #include "falling_block.h"
 #include <cstdlib>
 #include <algorithm>
-
+#include "network.h"
+#include <string>
 FallingBlock::FallingBlock(TetrisTable* table, SDL_Renderer* renderer)
     : renderer(renderer), table(table)
 {
@@ -15,6 +16,10 @@ int FallingBlock::fall() {
         movable = false;
         return 0;
     }
+    std::string message = "t:"+ std::to_string(tetro) +"x:" + std::to_string(xposition) +
+                      "y:" + std::to_string(yposition);
+    if (sock) net_send(message.c_str(), (int)message.size());
+
     yposition++;
     return 1;
 }
@@ -98,9 +103,13 @@ void FallingBlock::drawGhost() {
                 SDL_Color c = tetromino->color;
                 SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
                 SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, 90);
-                int cx = table->xoffset + (x + xposition) * 12;
-                int cy = table->yoffset + (y + ghostY)    * 12;
-                SDL_Rect cell = {cx, cy, 10, 10};
+                int cx = table->xoffset + (x + xposition) * TetrisTable::CELL_STEP;
+                int cy = table->yoffset + (y + ghostY)    * TetrisTable::CELL_STEP;
+                SDL_Rect cell = {
+                    cx, cy,
+                    TetrisTable::BLOCK_SIZE + TetrisTable::BEVEL,
+                    TetrisTable::BLOCK_SIZE + TetrisTable::BEVEL
+                };
                 SDL_RenderFillRect(renderer, &cell);
                 SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
             }

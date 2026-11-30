@@ -17,7 +17,8 @@ private:
     FallingBlock* block;
     FallingBlock* holderblock;
     FallingBlock* nextblock;
-    int pressed    = 0;
+    unsigned int prevButtons = 0;   // poprzednia maska przycisków (do wykrywania naciśnięć)
+    unsigned int heldFrames  = 0;   // jak długo trzymany jest dowolny przycisk
     int inputdelay = 0;
 
     int  getFramesPerDrop(int score);

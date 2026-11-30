@@ -7,7 +7,15 @@ private:
     SDL_Renderer* renderer;
 
 public:
-    SDL_Rect block = {0, 0, 10, 10};
+    // ── Jedyne miejsce do zmiany rozmiaru klocka ──────────────────────────────
+    // Zmień BLOCK_SIZE, a wszystko poniżej przeliczy się samo.
+    static constexpr int BLOCK_SIZE = 8;                       // twarz klocka
+    static constexpr int BLOCK_GAP  = 4;                       // odstęp w siatce
+    static constexpr int CELL_STEP  = BLOCK_SIZE + BLOCK_GAP;  // krok = 12
+    static constexpr int BEVEL      = 2;                       // grubość krawędzi 3D
+
+    SDL_Rect block = {0, 0, BLOCK_SIZE, BLOCK_SIZE};
+    SDL_Rect table_block = {0, 0, BLOCK_SIZE+BEVEL, BLOCK_SIZE+BEVEL};
     int width    = 10;
     int height   = 20;
     int yoffset  = 10;
@@ -18,6 +26,7 @@ public:
 
     void reset();
     int  drawTable();
+    int draw3deffect(int x, int y, SDL_Color);
     int  check();
     int  drawCellByCoordinates(int x, int y, SDL_Color color);
 
