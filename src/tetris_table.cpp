@@ -1,8 +1,8 @@
 #include "tetris_table.h"
 #include <SDL_image.h>
 
-TetrisTable::TetrisTable(SDL_Renderer* renderer)
-    : renderer(renderer)
+TetrisTable::TetrisTable(SDL_Renderer* renderer, bool net)
+    : renderer(renderer), net(net)
 {
     // Oryginał ładował tu gameover.png — przeniesione do GameOverScreen
 }
@@ -12,7 +12,32 @@ void TetrisTable::reset() {
         for (int x = 0; x < width; x++)
             filledBlocks[y][x] = 0;
 }
+int TetrisTable::netSend() {
+    // Plansza wysyła dane tylko wtedy, gdy gra działa w trybie sieciowym.
+    if (!net) return 0;
 
+    uint8_t packet[203];
+
+    // Nagłówek
+    packet[0] = 1;    // PACKET_BOARD
+    packet[1] = 200;  // Rozmiar danych
+    packet[2] = 0;
+
+    // Dane planszy
+    memcpy(packet + 3, filledBlocks, 200);
+
+    // Wszystkie wysyłki idą przez net_send() — on sprawdza sock i loguje błąd.
+    return net_send(reinterpret_cast<const char*>(packet), sizeof(packet));
+}
+int TetrisTable::netReportClearedLine(uint8_t cleared_count) {
+    uint8_t packet[4];
+    packet[0] = 3;
+    packet[1] = 1;
+    packet[2] = 0;
+    packet[3] = cleared_count;
+
+    return net_send(reinterpret_cast<const char*>(packet), sizeof(packet));
+}
 int TetrisTable::drawTableCell() {
     // drawTableCell jest wywoływany dla każdej komórki w każdej klatce —
     // logujemy tylko raz, żeby nie zalać logu tysiącami linii.
@@ -24,7 +49,22 @@ int TetrisTable::drawTableCell() {
     SDL_RenderFillRect(renderer, &block);
     return 0;
 }
+int TetrisTable::addMess(uint8_t count) {
+    int emptyX = rand() % width;
+    for (int i = 0; i < count; ++i)
+    {
+        for (int row = 0; row < height - 1; row++) {
+            for (int x = 0; x < width; x++) {
+                filledBlocks[row][x] = filledBlocks[row + 1][x];
+            }
+        }
 
+        for (int x = 0; x < width; x++) {
+            filledBlocks[height - 1][x] = (x == emptyX) ? 0 : 8;
+        }
+    }
+    return 0;
+}
 int TetrisTable::drawTable() {
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 150);
@@ -73,6 +113,11 @@ int TetrisTable::check() {
                 filledBlocks[0][x] = 0;
         }
     }
+    // Planszę wysyłamy raz, już po usunięciu pełnych linii.
+    if (cleanedlines) {
+        netReportClearedLine(cleanedlines);
+        netSend();
+    };
     return cleanedlines;
 }
 int TetrisTable::draw3deffect(int x, int y, SDL_Color color){

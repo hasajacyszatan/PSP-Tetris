@@ -6,7 +6,6 @@
 class FallingBlock {
 private:
     SDL_Renderer* renderer;
-
 public:
     bool movable     = true;
     unsigned char rotation = 0;
@@ -22,6 +21,7 @@ public:
     int  drop();
     void rotate();
     int  left();
+    int netSend();
     int  right();
     int  draw();
     bool checkCollision(int posx, int posy, int current[4][4]);

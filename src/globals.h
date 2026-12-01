@@ -21,7 +21,9 @@ enum GameState {
     STATE_PAUSED,
     STATE_GAMEOVER,
     STATE_EXIT,
-    STATE_LEVEL_SELECT
+    STATE_LEVEL_SELECT,
+    STATE_MULTIPLAYER,
+    STATE_MULTIPLAYER_WAITING_ROOM
 };
 extern GameState state;
 
@@ -39,4 +41,4 @@ struct Tetromino {
 };
 
 // tablica 7 tetrominoes — definicja w tetromino_data.cpp
-extern Tetromino tetrominoes[7];
+extern Tetromino tetrominoes[8];

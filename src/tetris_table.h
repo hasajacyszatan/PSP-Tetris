@@ -5,6 +5,7 @@
 class TetrisTable {
 private:
     SDL_Renderer* renderer;
+    bool net;
 
 public:
     // ── Jedyne miejsce do zmiany rozmiaru klocka ──────────────────────────────
@@ -20,16 +21,19 @@ public:
     int height   = 20;
     int yoffset  = 10;
     int xoffset  = 185;
-    int filledBlocks[20][10] = {};
+    uint8_t filledBlocks[20][10] = {};
 
-    TetrisTable(SDL_Renderer* renderer);
+    TetrisTable(SDL_Renderer* renderer, bool net = false);
 
+    bool isNet() const { return net; }
+    int netReportClearedLine(uint8_t cleared_count);
     void reset();
     int  drawTable();
+    int netSend();
     int draw3deffect(int x, int y, SDL_Color);
     int  check();
     int  drawCellByCoordinates(int x, int y, SDL_Color color);
-
+    int addMess(uint8_t count);
 private:
     int drawTableCell();
 };

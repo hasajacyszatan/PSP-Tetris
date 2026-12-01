@@ -1,0 +1,28 @@
+# ── Artefakty budowania ───────────────────────────────────────────────────────
+# build/ zawiera też zasoby gry (grafiki, fonty, muzyka) — te zostają w repo.
+build/*
+!build/*.png
+!build/*.jpg
+!build/*.jpeg
+!build/*.ttf
+!build/*.ogg
+!build/*.mp3
+!build/*.wav
+
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+*.ppsspp-symbols.ppmap
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+
+# ── System / edytory ──────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Logi ──────────────────────────────────────────────────────────────────────
+*.log

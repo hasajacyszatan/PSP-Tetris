@@ -24,10 +24,10 @@ int Game::getFramesPerDrop(int score) {
     return static_cast<int>(std::round(1.0 / gValues[level]));
 }
 
-Game::Game(SDL_Renderer* renderer)
+Game::Game(SDL_Renderer* renderer, bool net)
     : renderer(renderer)
 {
-    table  = new TetrisTable(renderer);
+    table  = new TetrisTable(renderer, net);
     next   = new TetrisTable(renderer);
     holder = new TetrisTable(renderer);
 
@@ -69,6 +69,12 @@ void Game::reset() {
     granica  = 90;
     level    = 0;
 
+    prevButtons = 0;
+    leftRepeat  = 0;
+    rightRepeat = 0;
+    downRepeat  = 0;
+    inputdelay  = 0;
+
     delete block;
     block = new FallingBlock(table, renderer);
 
@@ -102,11 +108,6 @@ void Game::handleinput(const SceCtrlData& pad) {
     const unsigned int justPressed = buttons & ~prevButtons;  // tylko nowo wciśnięte przyciski
     prevButtons = buttons;
 
-    if (buttons) heldFrames++;
-    else         heldFrames = 0;
-
-    inputdelay++;
-
     // Obrót wywołuje wyłącznie nowo wciśnięty X. Jeśli X jest już trzymany,
     // kolejne naciśnięcia strzałek tylko przesuwają klocek — nie obracają go.
     if (justPressed & PSP_CTRL_CROSS) block->rotate();
@@ -117,20 +118,43 @@ void Game::handleinput(const SceCtrlData& pad) {
             switched = true;
         }
     }
-    if (justPressed & PSP_CTRL_UP)    block->drop();
-    if (justPressed & PSP_CTRL_DOWN)  block->fall();
-    if (justPressed & PSP_CTRL_LEFT)  block->left();
-    if (justPressed & PSP_CTRL_RIGHT) block->right();
+    if (justPressed & PSP_CTRL_UP) block->drop();
 
-    // Powtarzanie przytrzymanych strzałek / dół — dopiero po 6 klatkach,
-    // potem co 4 klatki (tak samo jak przed zmianą na justPressed).
+    // Ruch w bok / w dół: pierwsze naciśnięcie działa od razu, a powtarzanie
+    // włącza się po 6 klatkach i powtarza co 4 klatki. Każdy kierunek ma
+    // własny licznik, zerowany przy puszczeniu klawisza — puszczenie zawsze
+    // natychmiast zatrzymuje klocek.
+    if (justPressed & PSP_CTRL_LEFT) {
+        block->left();
+        leftRepeat = 0;
+    } else if (buttons & PSP_CTRL_LEFT) {
+        if (++leftRepeat >= 6 && (leftRepeat - 6) % 4 == 0) block->left();
+    } else {
+        leftRepeat = 0;
+    }
+
+    if (justPressed & PSP_CTRL_RIGHT) {
+        block->right();
+        rightRepeat = 0;
+    } else if (buttons & PSP_CTRL_RIGHT) {
+        if (++rightRepeat >= 6 && (rightRepeat - 6) % 4 == 0) block->right();
+    } else {
+        rightRepeat = 0;
+    }
+
+    if (justPressed & PSP_CTRL_DOWN) {
+        block->fall();
+        downRepeat = 0;
+    } else if (buttons & PSP_CTRL_DOWN) {
+        if (++downRepeat >= 6 && (downRepeat - 6) % 4 == 0) block->fall();
+    } else {
+        downRepeat = 0;
+    }
+
+    // Logika gry: po wylądowaniu klocka co 4 klatki podmieniamy go na następny.
+    inputdelay++;
     if (inputdelay == 4) {
         inputdelay = 0;
-        if (heldFrames > 6) {
-            if (buttons & PSP_CTRL_DOWN)  block->fall();
-            if (buttons & PSP_CTRL_LEFT)  block->left();
-            if (buttons & PSP_CTRL_RIGHT) block->right();
-        }
 
         if (!block->movable) {
             switched = false;

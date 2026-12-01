@@ -17,7 +17,8 @@
 #include "game_menu.h"
 #include "level_selector.h"
 #include "game_over_screen.h"
-#include "network.h"
+#include "multiplayer.h"
+#include "multiplayer_waiting_room.h"
 
 // ── Globale (deklaracje extern są w globals.h) ────────────────────────────────
 TTF_Font*    font     = nullptr;
@@ -49,7 +50,6 @@ static int setup_callbacks() {
 // ── main ──────────────────────────────────────────────────────────────────────
 int main(int /*argc*/, char* /*argv*/[]) {
     setup_callbacks();
-    init_network();
     settings.musicenabled = true;
     settings.startlevel   = 1;
     srand(time(NULL));
@@ -75,10 +75,14 @@ int main(int /*argc*/, char* /*argv*/[]) {
     // ── Obiekty gry ───────────────────────────────────────────────────────────
     Background backgroundmenu(renderer, "menubackground.png");
     Game       game(renderer);
+    MultiplayerGame* multiplayer = nullptr;   // tworzony przy wejściu do trybu
+    MultiplayerWaitingRoom* waitingRoom = nullptr; // tworzony przy wejściu do pokoju
+
 
     // Główne menu
     std::vector<MenuOption> opcjemenu = {
         { "Start game", []() { state = STATE_PLAYING;  }, false },
+        { "Start multiplayer game", []() { state = STATE_MULTIPLAYER_WAITING_ROOM;  }, false },
         { "Options",    []() { state = STATE_SETUP;    }, false },
         { "Exit",       []() { sceKernelExitGame();    }, false },
     };
@@ -127,6 +131,18 @@ int main(int /*argc*/, char* /*argv*/[]) {
                 game.draw();
                 game.handleinput(pad);
                 break;
+            case STATE_MULTIPLAYER_WAITING_ROOM:
+                // Sieć (init_network) startuje dopiero tutaj, przy pierwszym
+                // wejściu do pokoju — nie przy uruchomieniu gry.
+                if (!waitingRoom) waitingRoom = new MultiplayerWaitingRoom(renderer);
+                waitingRoom->netPool();
+                waitingRoom->draw();
+                break;
+            case STATE_MULTIPLAYER:
+                if (!multiplayer) multiplayer = new MultiplayerGame(renderer);
+                multiplayer->draw();
+                multiplayer->handleinput(pad);
+                break;
             case STATE_GAMEOVER:
                 Mix_PauseMusic();
                 game.reset();
@@ -141,6 +157,13 @@ int main(int /*argc*/, char* /*argv*/[]) {
                 break;
             default:
                 break;
+        }
+
+        // Pokój po zerwaniu połączenia zgłasza finished — usuwamy go,
+        // żeby kolejne wejście w multiplayer utworzyło go od nowa.
+        if (waitingRoom && waitingRoom->finished) {
+            delete waitingRoom;
+            waitingRoom = nullptr;
         }
 
         SDL_RenderPresent(renderer);

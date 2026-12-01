@@ -7,3 +7,4 @@ extern TCPsocket sock;
 
 int init_network();
 int net_send(const char* data, int len);
+int sendBoard(uint8_t board[20][10]);

@@ -22,6 +22,8 @@ set(SOURCES
     src/background.cpp
     src/info_board.cpp
     src/game.cpp
+    src/multiplayer.cpp
+    src/multiplayer_waiting_room.cpp
     src/game_menu.cpp
     src/level_selector.cpp
     src/game_over_screen.cpp

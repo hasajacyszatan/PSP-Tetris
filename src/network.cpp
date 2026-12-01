@@ -50,7 +50,7 @@ int init_network() {
         return 1;
     }
 
-    net_send("Hello from PSP!", (int)strlen("Hello from PSP!"));
+    // net_send("Hello from PSP!", (int)strlen("Hello from PSP!"));
     pplog("network: polaczenie TCP otwarte\n");
     return 0;
 }

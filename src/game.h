@@ -7,7 +7,7 @@
 #include "info_board.h"
 
 class Game {
-private:
+protected:
     SDL_Renderer* renderer;
     TetrisTable*  table;
     TetrisTable*  holder;
@@ -18,9 +18,13 @@ private:
     FallingBlock* holderblock;
     FallingBlock* nextblock;
     unsigned int prevButtons = 0;   // poprzednia maska przycisków (do wykrywania naciśnięć)
-    unsigned int heldFrames  = 0;   // jak długo trzymany jest dowolny przycisk
-    int inputdelay = 0;
-
+    // Osobne liczniki powtarzania dla każdego kierunku. Dzięki temu
+    // puszczenie klawisza zawsze zeruje tylko swój kierunek i klocek
+    // natychmiast przestaje się przesuwać.
+    int leftRepeat  = 0;
+    int rightRepeat = 0;
+    int downRepeat  = 0;
+    int inputdelay  = 0;            // licznik logiki (pojawianie się nowego klocka)
     int  getFramesPerDrop(int score);
 
 public:
@@ -29,10 +33,10 @@ public:
     int  granica  = 90;
     int  level    = 1;
 
-    Game(SDL_Renderer* renderer);
-    ~Game();
+    Game(SDL_Renderer* renderer, bool net = false);
+    virtual ~Game();
 
-    void reset();
-    void draw();
-    void handleinput(const SceCtrlData& pad);
+    virtual void reset();
+    virtual void draw();
+    virtual void handleinput(const SceCtrlData& pad);
 };

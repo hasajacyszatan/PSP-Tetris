@@ -16,14 +16,28 @@ int FallingBlock::fall() {
         movable = false;
         return 0;
     }
-    std::string message = "t:"+ std::to_string(tetro) +"x:" + std::to_string(xposition) +
-                      "y:" + std::to_string(yposition);
-    if (sock) net_send(message.c_str(), (int)message.size());
-
+    if (table->isNet()) {
+        netSend();
+    }
     yposition++;
     return 1;
 }
+int FallingBlock::netSend() {
+    uint8_t packet[7];
+    packet[0] = 2;  // PACKET_ACTIVE_PIECE
 
+    // Rozmiar danych: 4 bajty
+    packet[1] = 4;
+    packet[2] = 0;
+
+    packet[3] = tetro;
+    packet[4] = rotation;
+    packet[5] = static_cast<uint8_t>(xposition);
+    packet[6] = static_cast<uint8_t>(yposition);
+
+    // Wszystkie wysyłki idą przez net_send() — on sprawdza sock i loguje błąd.
+    return net_send(reinterpret_cast<const char*>(packet), sizeof(packet));
+}
 int FallingBlock::drop() {
     while (fall() == 1) {}
     return 0;
@@ -88,6 +102,8 @@ int FallingBlock::fillTable() {
             }
         }
     }
+    // Plansza wysyła się raz, po wstawieniu całego klocka.
+    table->netSend();
     return 0;
 }
 
