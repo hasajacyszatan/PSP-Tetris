@@ -1,3 +1,0 @@
-/mnt/c/Users/lejn/Documents/PSP-Tetris/CMakeFiles/PSPTetris.dir
-/mnt/c/Users/lejn/Documents/PSP-Tetris/CMakeFiles/edit_cache.dir
-/mnt/c/Users/lejn/Documents/PSP-Tetris/CMakeFiles/rebuild_cache.dir

@@ -115,7 +115,19 @@ int TetrisTable::check() {
     }
     // Planszę wysyłamy raz, już po usunięciu pełnych linii.
     if (cleanedlines) {
-        netReportClearedLine(cleanedlines);
+        switch(cleanedlines){
+            case 1:
+                break;
+            case 2:
+                netReportClearedLine(1);
+                break;
+            case 3:
+                netReportClearedLine(2);
+                break;
+            case 4:
+                netReportClearedLine(4);
+                break;
+        }
         netSend();
     };
     return cleanedlines;

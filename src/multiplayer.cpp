@@ -94,8 +94,9 @@ void MultiplayerGame::handlePacket(uint8_t type, const uint8_t* data, int size) 
     } else if (type == 3){
         pplog("addmess");
         table->addMess(data[0]);
+    } else if(type == 4){
+        state = STATE_MULTIPLAYER_WAITING_ROOM;
     }
-
     else {
         snprintf(msg, sizeof(msg),
                  "multiplayer: pakiet typ=%u rozmiar=%d\n", type, size);

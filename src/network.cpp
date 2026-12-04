@@ -37,7 +37,7 @@ int init_network() {
     }
 
     IPaddress ip;
-    if (SDLNet_ResolveHost(&ip, "192.168.18.126", 53233) == -1) {
+    if (SDLNet_ResolveHost(&ip, "127.0.0.1", 53233) == -1) {
         const char* err = SDLNet_GetError();
         pplog(err ? err : "SDLNet_ResolveHost failed\n");
         return 1;

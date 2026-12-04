@@ -146,6 +146,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
             case STATE_GAMEOVER:
                 Mix_PauseMusic();
                 game.reset();
+                sceKernelDelayThread(16000);
                 gameover.draw(pad);
                 break;
             case STATE_SETUP:
